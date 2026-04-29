@@ -20,7 +20,7 @@ jobs:
             if [ -d "django-todo" ]; then
               cd django-todo && git pull
             else
-              git clone https://github.com/mananurrehman/django-todo-deploy.git && cd django-todo
+              git clone https://github.com/mananurrehman/django-todo-deploy.git && cd django-todo-deploy
             fi
             docker compose pull
             docker compose up -d
