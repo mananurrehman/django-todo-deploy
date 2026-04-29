@@ -1,38 +1,73 @@
-# django-todo
-A simple todo app built with django
+# django-todo-deploy
+A simple todo app built with Django — containerized with Docker and deployed via GitHub Actions CI/CD to Oracle Cloud.
 
-![todo App](https://raw.githubusercontent.com/shreys7/django-todo/develop/staticfiles/todoApp.png)
-### Setup
-To get this repository, run the following command inside your git enabled terminal
+![todo App](./staticfiles/todo.png)
+
+## What's New
+- Dockerized with a production-ready Dockerfile
+- Docker Compose setup for easy deployment
+- GitHub Actions CI/CD pipeline (CI → CD to Oracle Cloud VM)
+
+## Tech Stack
+- Python / Django
+- SQLite (persisted via Docker volume)
+- Docker & Docker Compose
+- GitHub Actions
+- Oracle Cloud VM
+
+## Prerequisites
+- Docker & Docker Compose installed
+- Docker Hub account
+- Oracle Cloud VM (for deployment)
+
+## Run Locally with Docker
+
+### 1. Clone the repo
 ```bash
-$ git clone https://github.com/shreys7/django-todo.git
-```
-You will need django to be installed in you computer to run this app. Head over to https://www.djangoproject.com/download/ for the download guide
-
-Once you have downloaded django, go to the cloned repo directory and run the following command
-
-```bash
-$ python manage.py makemigrations
-```
-
-This will create all the migrations file (database migrations) required to run this App.
-
-Now, to apply this migrations run the following command
-```bash
-$ python manage.py migrate
-```
-
-One last step and then our todo App will be live. We need to create an admin user to run this App. On the terminal, type the following command and provide username, password and email for the admin user
-```bash
-$ python manage.py createsuperuser
-```
-
-That was pretty simple, right? Now let's make the App live. We just need to start the server now and then we can start using our simple todo App. Start the server by following command
-
-```bash
-$ python manage.py runserver
+git clone https://github.com/mananurrehman/django-todo-deploy.git
+cd django-todo-deploy
 ```
 
-Once the server is hosted, head over to http://127.0.0.1:8000/todos for the App.
+### 2. Build and run
+```bash
+docker compose up -d
+```
+
+### 3. Access the app
+Head over to http://localhost:5003/todos
+
+## GitHub Actions CI/CD Setup
+
+Before pushing, configure these secrets in your GitHub repo:
+**Settings → Secrets and variables → Actions**
+
+| Secret Name | Description |
+|---|---|
+| `DOCKERHUB_USERNAME` | Your Docker Hub username |
+| `DOCKERHUB_TOKEN` | Docker Hub Personal Access Token |
+| `SSH_HOST` | Oracle Cloud VM public IP |
+| `SSH_USER` | VM username (e.g. `ubuntu` or `opc`) |
+| `SSH_PRIVATE_KEY` | Private key to SSH into your VM |
+
+## Pipeline Flow
+
+Push to main
+↓
+CI Workflow → Build Docker image → Push to Docker Hub
+↓ (only if CI passes)
+CD Workflow → SSH into Oracle VM → git pull → docker compose up
+
+## Deployment
+
+App is live on Oracle Cloud and accessible at:
+
+> http://<your-vm-public-ip>:5003/todos
+
+## Notes
+- SQLite database is persisted on the VM via Docker volume — data survives redeployments
+- To create an admin user, exec into the running container:
+```bash
+docker exec -it <container_name> python manage.py createsuperuser
+```
 
 Cheers and Happy Coding :)
